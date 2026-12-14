@@ -15,16 +15,16 @@ Fork: `origin` is `syedsalmankhalid/learn-mcp-Stockroom-Sal`, `upstream` is `pan
 
 | Check | Passed? | What I read |
 | --- | --- | --- |
-| 1. Git and GitHub | Pending (commit, tag `step-00-done`, push in GitHub Desktop) | |
-| 2. The terminal | Pending (versions done; environment variable test to do) | |
-| 3. Reading TypeScript | Pending | |
-| 4. HTTP, JSON and APIs | Pending (`curl.exe -i` returned 200; I still name the parts) | |
-| 5. SQL basics | Pending | |
-| 6. Keeping secrets safe | Pending (`.gitignore` lines 11 to 13 cover `.dev.vars`) | |
-| 7. Working with Claude in a Claude project | Pending | |
+| 1. Git and GitHub | Yes (commit `c3eab9d` and tag `step-00-done` are on my fork) | |
+| 2. The terminal | Yes | |
+| 3. Reading TypeScript | Yes | |
+| 4. HTTP, JSON and APIs | Yes (second try) | |
+| 5. SQL basics | Yes | |
+| 6. Keeping secrets safe | Yes (second try) | |
+| 7. Working with Claude in a Claude project | Yes (second try) | |
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: TypeScript async/await, github tags, using curl.exe, bearer token
+- What was hard and how I got past it: asyn/wait, SQL JOIN/GROUP BY, studied thru gemini
+- What I will learn next on my own: more Type Script, OAuth

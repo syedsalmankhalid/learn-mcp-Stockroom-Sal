@@ -1,0 +1,209 @@
+curl.exe -i https://api.github.com/repos/panaversity/learn-mcp
+HTTP/1.1 200 OK
+Date: Sat, 12 Dec 2026 08:26:27 GMT
+Content-Type: application/json; charset=utf-8
+Cache-Control: public, max-age=60, s-maxage=60
+Vary: Accept,Accept-Encoding, Accept, X-Requested-With
+ETag: W/"c7b17274676830d5d0432256ba37982da871d2d25f85d08d38f6dba265b15f62"
+Last-Modified: Sat, 12 Dec 2026 07:33:57 GMT
+X-GitHub-Media-Type: github.v3; format=json
+x-github-api-version-selected: 2022-11-28
+Access-Control-Expose-Headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+Access-Control-Allow-Origin: *
+Strict-Transport-Security: max-age=31536000; includeSubdomains; preload
+X-Frame-Options: deny
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Referrer-Policy: origin-when-cross-origin, strict-origin-when-cross-origin
+Content-Security-Policy: default-src 'none'
+Server: github.com
+Accept-Ranges: bytes
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 59
+X-RateLimit-Used: 1
+X-RateLimit-Resource: core
+X-RateLimit-Reset: 1797067587
+Transfer-Encoding: chunked
+X-GitHub-Request-Id: 3C19:1288D0:EBD3DF:189D188:6B1D0532
+x-github-edge-region: centralindia
+
+{
+  "id": 1471228877,
+  "node_id": "R_kgDOV7ErzQ",
+  "name": "learn-mcp",
+  "full_name": "panaversity/learn-mcp",
+  "private": false,
+  "owner": {
+    "login": "panaversity",
+    "id": 98460328,
+    "node_id": "O_kgDOBd5iqA",
+    "avatar_url": "https://avatars.githubusercontent.com/u/98460328?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/panaversity",
+    "html_url": "https://github.com/panaversity",
+    "followers_url": "https://api.github.com/users/panaversity/followers",
+    "following_url": "https://api.github.com/users/panaversity/following{/other_user}",
+    "gists_url": "https://api.github.com/users/panaversity/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/panaversity/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/panaversity/subscriptions",
+    "organizations_url": "https://api.github.com/users/panaversity/orgs",
+    "repos_url": "https://api.github.com/users/panaversity/repos",
+    "events_url": "https://api.github.com/users/panaversity/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/panaversity/received_events",
+    "type": "Organization",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "html_url": "https://github.com/panaversity/learn-mcp",
+  "description": "The CCDV-F Bootcamp Part I: build, deploy and sell multi-tenant remote MCP servers and MCP Apps for Claude and ChatGPT, step by step, on Cloudflare Workers, Neon and Better Auth. Hands-on CCDV-F and PCDV-F prep, and the companion to The AI Agent Factory book.",
+  "fork": false,
+  "url": "https://api.github.com/repos/panaversity/learn-mcp",
+  "forks_url": "https://api.github.com/repos/panaversity/learn-mcp/forks",
+  "keys_url": "https://api.github.com/repos/panaversity/learn-mcp/keys{/key_id}",
+  "collaborators_url": "https://api.github.com/repos/panaversity/learn-mcp/collaborators{/collaborator}",
+  "teams_url": "https://api.github.com/repos/panaversity/learn-mcp/teams",
+  "hooks_url": "https://api.github.com/repos/panaversity/learn-mcp/hooks",
+  "issue_events_url": "https://api.github.com/repos/panaversity/learn-mcp/issues/events{/number}",
+  "events_url": "https://api.github.com/repos/panaversity/learn-mcp/events",
+  "assignees_url": "https://api.github.com/repos/panaversity/learn-mcp/assignees{/user}",
+  "branches_url": "https://api.github.com/repos/panaversity/learn-mcp/branches{/branch}",
+  "tags_url": "https://api.github.com/repos/panaversity/learn-mcp/tags",
+  "blobs_url": "https://api.github.com/repos/panaversity/learn-mcp/git/blobs{/sha}",
+  "git_tags_url": "https://api.github.com/repos/panaversity/learn-mcp/git/tags{/sha}",
+  "git_refs_url": "https://api.github.com/repos/panaversity/learn-mcp/git/refs{/sha}",
+  "trees_url": "https://api.github.com/repos/panaversity/learn-mcp/git/trees{/sha}",
+  "statuses_url": "https://api.github.com/repos/panaversity/learn-mcp/statuses/{sha}",
+  "languages_url": "https://api.github.com/repos/panaversity/learn-mcp/languages",
+  "stargazers_url": "https://api.github.com/repos/panaversity/learn-mcp/stargazers",
+  "contributors_url": "https://api.github.com/repos/panaversity/learn-mcp/contributors",
+  "subscribers_url": "https://api.github.com/repos/panaversity/learn-mcp/subscribers",
+  "subscription_url": "https://api.github.com/repos/panaversity/learn-mcp/subscription",
+  "commits_url": "https://api.github.com/repos/panaversity/learn-mcp/commits{/sha}",
+  "git_commits_url": "https://api.github.com/repos/panaversity/learn-mcp/git/commits{/sha}",
+  "comments_url": "https://api.github.com/repos/panaversity/learn-mcp/comments{/number}",
+  "issue_comment_url": "https://api.github.com/repos/panaversity/learn-mcp/issues/comments{/number}",
+  "contents_url": "https://api.github.com/repos/panaversity/learn-mcp/contents/{+path}",
+  "compare_url": "https://api.github.com/repos/panaversity/learn-mcp/compare/{base}...{head}",
+  "merges_url": "https://api.github.com/repos/panaversity/learn-mcp/merges",
+  "archive_url": "https://api.github.com/repos/panaversity/learn-mcp/{archive_format}{/ref}",
+  "downloads_url": "https://api.github.com/repos/panaversity/learn-mcp/downloads",
+  "issues_url": "https://api.github.com/repos/panaversity/learn-mcp/issues{/number}",
+  "pulls_url": "https://api.github.com/repos/panaversity/learn-mcp/pulls{/number}",
+  "milestones_url": "https://api.github.com/repos/panaversity/learn-mcp/milestones{/number}",
+  "notifications_url": "https://api.github.com/repos/panaversity/learn-mcp/notifications{?since,all,participating}",
+  "labels_url": "https://api.github.com/repos/panaversity/learn-mcp/labels{/name}",
+  "releases_url": "https://api.github.com/repos/panaversity/learn-mcp/releases{/id}",
+  "deployments_url": "https://api.github.com/repos/panaversity/learn-mcp/deployments",
+  "created_at": "2026-11-25T04:27:45Z",
+  "updated_at": "2026-12-12T07:33:57Z",
+  "pushed_at": "2026-12-12T07:28:27Z",
+  "git_url": "git://github.com/panaversity/learn-mcp.git",
+  "ssh_url": "git@github.com:panaversity/learn-mcp.git",
+  "clone_url": "https://github.com/panaversity/learn-mcp.git",
+  "svn_url": "https://github.com/panaversity/learn-mcp",
+  "homepage": "https://agentfactory.panaversity.org/building-ai-workers/overview/",
+  "size": 53728,
+  "stargazers_count": 82,
+  "watchers_count": 82,
+  "language": null,
+  "has_issues": true,
+  "has_projects": true,
+  "has_downloads": false,
+  "has_wiki": true,
+  "has_pages": false,
+  "has_discussions": false,
+  "forks_count": 806,
+  "mirror_url": null,
+  "archived": false,
+  "disabled": false,
+  "open_issues_count": 14,
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  },
+  "allow_forking": true,
+  "is_template": false,
+  "web_commit_signoff_required": false,
+  "has_pull_requests": true,
+  "pull_request_creation_policy": "all",
+  "topics": [
+    "agent-skills",
+    "better-auth",
+    "bootcamp-project",
+    "chatgpt",
+    "claude",
+    "cloudflare",
+    "learning-by-doing",
+    "mcp",
+    "mcp-apps",
+    "mcp-server",
+    "neon-postgres",
+    "relational-databases"
+  ],
+  "visibility": "public",
+  "forks": 806,
+  "open_issues": 14,
+  "watchers": 82,
+  "default_branch": "main",
+  "temp_clone_token": null,
+  "custom_properties": {
+
+  },
+  "organization": {
+    "login": "panaversity",
+    "id": 98460328,
+    "node_id": "O_kgDOBd5iqA",
+    "avatar_url": "https://avatars.githubusercontent.com/u/98460328?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/panaversity",
+    "html_url": "https://github.com/panaversity",
+    "followers_url": "https://api.github.com/users/panaversity/followers",
+    "following_url": "https://api.github.com/users/panaversity/following{/other_user}",
+    "gists_url": "https://api.github.com/users/panaversity/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/panaversity/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/panaversity/subscriptions",
+    "organizations_url": "https://api.github.com/users/panaversity/orgs",
+    "repos_url": "https://api.github.com/users/panaversity/repos",
+    "events_url": "https://api.github.com/users/panaversity/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/panaversity/received_events",
+    "type": "Organization",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "network_count": 806,
+  "subscribers_count": 4
+}
+PS C:\Windows\system32>
+PS C:\Windows\system32>
+PS C:\Windows\system32> curl.exe -i https://api.github.com/repos/panaversity/learn-mcp1
+HTTP/1.1 404 Not Found
+Date: Sat, 12 Dec 2026 08:31:18 GMT
+Content-Type: application/json; charset=utf-8
+X-GitHub-Media-Type: github.v3; format=json
+x-github-api-version-selected: 2022-11-28
+Access-Control-Expose-Headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+Access-Control-Allow-Origin: *
+Strict-Transport-Security: max-age=31536000; includeSubdomains; preload
+X-Frame-Options: deny
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+Referrer-Policy: origin-when-cross-origin, strict-origin-when-cross-origin
+Content-Security-Policy: default-src 'none'
+Vary: Accept-Encoding, Accept, X-Requested-With
+Server: github.com
+X-RateLimit-Limit: 60
+X-RateLimit-Remaining: 58
+X-RateLimit-Used: 2
+X-RateLimit-Resource: core
+X-RateLimit-Reset: 1797067587
+Content-Length: 132
+X-GitHub-Request-Id: 3C39:4BA1B:EFE136:18F2423:6B1D0656
+x-github-edge-region: centralindia
+
+{
+  "message": "Not Found",
+  "documentation_url": "https://docs.github.com/rest/repos/repos#get-a-repository",
+  "status": "404"
