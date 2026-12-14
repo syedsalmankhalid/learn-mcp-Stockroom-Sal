@@ -1,4 +1,5 @@
 # Step 00: Readiness check, my notes
+Done when I have passed all 7 checks and documented here 
 
 ## Tool versions (checked 2026-12-11)
 
@@ -26,5 +27,5 @@ Fork: `origin` is `syedsalmankhalid/learn-mcp-Stockroom-Sal`, `upstream` is `pan
 ## Reflection
 
 - What I learned: TypeScript async/await, github tags, using curl.exe, bearer token
-- What was hard and how I got past it: asyn/wait, SQL JOIN/GROUP BY, studied thru gemini
-- What I will learn next on my own: more Type Script, OAuth
+- What was hard and how I got past it: asyn/wait, SQL JOIN/GROUP BY, .dev.vars and wrangler secret ;---studied thru gemini
+- What I will learn next on my own: more Type Script, OAuth, keeping secrets safe

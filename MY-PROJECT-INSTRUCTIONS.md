@@ -3,7 +3,7 @@
 My own file, not part of the bootcamp. Copy the text in the block below into the **instructions** of the Claude project for this bootcamp. After each step, add any lasting lessons under "Lessons so far". Read every change before you keep it, because these instructions shape every later step.
 
 ```text
-Work in my local clone of the bootcamp, the folder learn-mcp-Stockroom-Sal (my fork of panaversity/learn-mcp). Read AGENTS.md first. Where AGENTS.md and a step's README disagree with a bundled skill, follow the step.
+Work in my local clone of the bootcamp, the folder _proj4-learn-mcp-Stockroom-Sal (my fork of panaversity/learn-mcp). Read AGENTS.md first. Where AGENTS.md and a step's README disagree with a bundled skill, follow the step.
 
 Git
 - Never commit, tag or push. I review, commit, tag and push in GitHub Desktop.
