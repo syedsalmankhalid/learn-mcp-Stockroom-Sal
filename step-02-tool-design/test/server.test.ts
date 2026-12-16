@@ -1,11 +1,12 @@
-import { exports } from "cloudflare:workers";
-import { describe, expect, it } from "vitest";
+import { env, exports } from "cloudflare:workers";
+import { beforeEach, describe, expect, it } from "vitest";
+import type { Note, NoteSummary } from "../src/notes.ts";
 
 const PROTOCOL_VERSION = "2026-07-28";
 
-interface ToolResult {
+interface ToolResult<T = unknown> {
   content: { type: string; text: string }[];
-  structuredContent?: Record<string, string>;
+  structuredContent?: T;
   isError?: boolean;
 }
 
@@ -48,38 +49,101 @@ async function rpc<T>(id: number, method: string, params: Record<string, unknown
   return message.result;
 }
 
-const callTool = (id: number, name: string, args: Record<string, unknown>) =>
-  rpc<ToolResult>(id, "tools/call", { name, arguments: args });
+const callTool = <T = unknown>(name: string, args: Record<string, unknown>, id = 1) =>
+  rpc<ToolResult<T>>(id, "tools/call", { name, arguments: args });
+
+// A well-formed ID that no note has.
+const MISSING_ID = "1234567890123-abcdef12";
+
+async function save(account: string, text: string, kind = "call"): Promise<Note> {
+  const result = await callTool<Note>("create_note", { account, text, kind });
+  expect(result.isError, result.content[0]?.text).toBeFalsy();
+  return result.structuredContent!;
+}
+
+beforeEach(async () => {
+  const { keys } = await env.NOTES.list();
+  await Promise.all(keys.map(({ name }) => env.NOTES.delete(name)));
+});
 
 describe("learn-mcp-step-02", () => {
-  it("lists both tools", async () => {
-    const { tools } = await rpc<{ tools: { name: string }[] }>(1, "tools/list");
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["get_time", "greet"]);
+  it("lists the four tools with descriptions and safety hints", async () => {
+    interface Tool {
+      name: string;
+      description?: string;
+      annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean };
+    }
+    const { tools } = await rpc<{ tools: Tool[] }>(1, "tools/list");
+    const hints = tools.map((t) => [t.name, t.annotations?.readOnlyHint, t.annotations?.destructiveHint]);
+    expect(hints.sort()).toEqual([
+      ["create_note", false, false],
+      ["delete_note", false, true],
+      ["get_note", true, false],
+      ["list_notes", true, false],
+    ]);
+    for (const tool of tools) expect(tool.description).toContain("customer account");
   });
 
-  it("rejects an empty name", async () => {
-    const result = await callTool(1, "greet", { name: "  " });
+  it("saves a note and reads it back", async () => {
+    const note = await save(" Karachi Foods ", "Called Ali, wants a price list on Friday");
+    expect(note).toMatchObject({ account: "Karachi Foods", kind: "call" });
+    const read = await callTool<Note>("get_note", { id: note.id });
+    expect(read.structuredContent).toEqual(note);
+    expect(read.content[0]?.text).toContain("price list on Friday");
+  });
+
+  it("lists newest first, filters by account and respects the limit", async () => {
+    await save("Karachi Foods", "first");
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await save("Karachi Foods", "second");
+    await save("Lahore Traders", "other account");
+
+    const list = (args: Record<string, unknown>) =>
+      callTool<{ notes: NoteSummary[]; hasMore: boolean }>("list_notes", args).then((r) => r.structuredContent!);
+    const karachi = await list({ account: "karachi" });
+    expect(karachi.notes.map((n) => n.preview)).toEqual(["second", "first"]);
+    expect(karachi.hasMore).toBe(false);
+    expect(await list({ limit: 1 })).toMatchObject({ hasMore: true, notes: [{ account: expect.any(String) }] });
+    expect((await list({ account: "Nobody" })).notes).toEqual([]);
+  });
+
+  it("stores the longest allowed note, even with multi-byte characters", async () => {
+    // KV rejects metadata over 1,024 bytes, so this proves our limits keep us under it.
+    const note = await save("\u20ac".repeat(80), "\u20ac".repeat(2000));
+    expect(note.text).toHaveLength(2000);
+  });
+
+  it("deletes a note, then says it is gone and what to do next", async () => {
+    const note = await save("Karachi Foods", "delete me");
+    const deleted = await callTool<{ deleted: Note }>("delete_note", { id: note.id });
+    expect(deleted.structuredContent?.deleted.id).toBe(note.id);
+    const read = await callTool("get_note", { id: note.id });
+    expect(read.isError).toBe(true);
+    expect(read.content[0]?.text).toContain("list_notes");
+  });
+
+  it.each(["get_note", "delete_note"])("%s explains an unknown ID", async (tool) => {
+    const result = await callTool(tool, { id: MISSING_ID });
     expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain("Use list_notes");
   });
 
-  it("returns the time in a timezone, and UTC by default", async () => {
-    const karachi = await callTool(1, "get_time", { timezone: "Asia/Karachi" });
-    expect(karachi.structuredContent?.timezone).toBe("Asia/Karachi");
-    const fallback = await callTool(2, "get_time", {});
-    expect(fallback.structuredContent?.timezone).toBe("UTC");
-  });
-
-  it("explains how to fix an unknown timezone", async () => {
-    const result = await callTool(1, "get_time", { timezone: "Mars/Base" });
+  it.each([
+    ["get_note", { id: "Karachi Foods" }, "Use list_notes"],
+    ["create_note", { account: "Karachi Foods", text: "  " }, "text"],
+    ["create_note", { text: "no account" }, "account"],
+    ["create_note", { account: "A", text: "x", kind: "lunch" }, "meeting"],
+    ["list_notes", { limit: 500 }, "limit"],
+  ])("rejects bad input to %s: %j", async (tool, args, hint) => {
+    const result = await callTool(tool, args);
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toContain("Asia/Karachi");
+    expect(result.content[0]?.text).toContain(hint);
   });
 
-  it("keeps 20 concurrent greet calls apart", async () => {
-    const names = Array.from({ length: 20 }, (_, i) => `Person-${i}`);
-    const results = await Promise.all(names.map((name, i) => callTool(i, "greet", { name })));
-    results.forEach((result, i) => {
-      expect(result.structuredContent?.greeting).toBe(`Hello, ${names[i]}! Welcome to Stockroom.`);
-    });
+  it("keeps 20 concurrent create_note calls apart", async () => {
+    const texts = Array.from({ length: 20 }, (_, i) => `note ${i}`);
+    const results = await Promise.all(texts.map((text, i) => callTool<Note>("create_note", { account: "A", text }, i)));
+    expect(results.map((r) => r.structuredContent?.text)).toEqual(texts);
+    expect(new Set(results.map((r) => r.structuredContent?.id)).size).toBe(20);
   });
 });

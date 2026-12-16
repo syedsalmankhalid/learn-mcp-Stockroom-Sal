@@ -4,12 +4,13 @@
     "lib": ["ES2024"],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "strict": true,
-    // Wrangler bundles the code, so TypeScript only checks types.
+    // Vite bundles the code, so TypeScript only checks types.
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["./worker-configuration.d.ts", "node", "@cloudflare/vitest-plugin/types"]
+    "types": ["node", "@cloudflare/vitest-plugin/types"]
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "examples", "*.config.ts", ".cloudflare/types"]
 }
