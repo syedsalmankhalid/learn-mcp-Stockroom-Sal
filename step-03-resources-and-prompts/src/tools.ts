@@ -15,7 +15,8 @@ function noteNotFound(id: string) {
   };
 }
 
-export function registerNoteTools(server: McpServer): void {
+// onNotesChanged runs after a note is created or deleted. Passing it in keeps the tools unaware of the handler.
+export function registerNoteTools(server: McpServer, onNotesChanged: () => void): void {
   server.registerTool(
     "list_notes",
     {
@@ -89,6 +90,7 @@ export function registerNoteTools(server: McpServer): void {
     },
     async (input) => {
       const note = await createNote(input);
+      onNotesChanged();
       return {
         content: [{ type: "text", text: `Saved a ${note.kind} note for ${note.account} [id: ${note.id}].` }],
         structuredContent: note,
@@ -110,6 +112,7 @@ export function registerNoteTools(server: McpServer): void {
     async ({ id }) => {
       const deleted = await deleteNote(id);
       if (!deleted) return noteNotFound(id);
+      onNotesChanged();
       return {
         content: [{ type: "text", text: `Deleted the ${deleted.kind} note for ${deleted.account} from ${deleted.createdAt}.` }],
         structuredContent: { deleted },

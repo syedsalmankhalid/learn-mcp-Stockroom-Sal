@@ -1,5 +1,7 @@
+import { createExecutionContext } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
+import worker from "../src/index.ts";
 import type { Note, NoteSummary } from "../src/notes.ts";
 
 const PROTOCOL_VERSION = "2026-07-28";
@@ -10,8 +12,8 @@ interface ToolResult<T = unknown> {
   isError?: boolean;
 }
 
-// Sends one JSON-RPC request to /mcp, the way an MCP client does.
-async function rpc<T>(id: number, method: string, params: Record<string, unknown> = {}): Promise<T> {
+// Builds one JSON-RPC request to /mcp, the way an MCP client does.
+function request(id: number, method: string, params: Record<string, unknown> = {}): Request<unknown, IncomingRequestCfProperties> {
   const headers: Record<string, string> = {
     // A real HTTP client sets Host itself. The handler checks it, so the test supplies it.
     host: "localhost",
@@ -20,9 +22,11 @@ async function rpc<T>(id: number, method: string, params: Record<string, unknown
     "mcp-protocol-version": PROTOCOL_VERSION,
     "mcp-method": method,
   };
-  if (typeof params.name === "string") headers["mcp-name"] = params.name;
+  // The spec copies the tool or prompt name, or the resource address, into a header.
+  const target = params.name ?? params.uri;
+  if (typeof target === "string") headers["mcp-name"] = target;
 
-  const response = await exports.default.fetch("http://localhost/mcp", {
+  return new Request("http://localhost/mcp", {
     method: "POST",
     headers,
     body: JSON.stringify({
@@ -40,13 +44,27 @@ async function rpc<T>(id: number, method: string, params: Record<string, unknown
       },
     }),
   });
-  const text = await response.text();
-  expect(response.status, text).toBe(200);
+}
+
+interface Reply<T> {
+  id: number;
+  result?: T;
+  error?: { code: number; message: string };
+}
+
+async function send<T>(id: number, method: string, params?: Record<string, unknown>): Promise<Reply<T>> {
+  const text = await (await exports.default.fetch(request(id, method, params))).text();
   // The server may answer with plain JSON or with a one-message event stream.
   const json = text.startsWith("{") ? text : (text.match(/^data: (\{.*)$/m)?.[1] ?? "");
-  const message = JSON.parse(json) as { id: number; result: T };
+  const message = JSON.parse(json) as Reply<T>;
   expect(message.id).toBe(id);
-  return message.result;
+  return message;
+}
+
+async function rpc<T>(id: number, method: string, params?: Record<string, unknown>): Promise<T> {
+  const { result, error } = await send<T>(id, method, params);
+  if (!result) throw new Error(`${method} failed: ${JSON.stringify(error)}`);
+  return result;
 }
 
 const callTool = <T = unknown>(name: string, args: Record<string, unknown>, id = 1) =>
@@ -145,5 +163,71 @@ describe("learn-mcp-step-03", () => {
     const results = await Promise.all(texts.map((text, i) => callTool<Note>("create_note", { account: "A", text }, i)));
     expect(results.map((r) => r.structuredContent?.text)).toEqual(texts);
     expect(new Set(results.map((r) => r.structuredContent?.id)).size).toBe(20);
+  });
+
+  it("offers each note as a resource and returns its text", async () => {
+    const note = await save("Karachi Foods", "Called Ali, wants a price list on Friday");
+    const { resourceTemplates } = await rpc<{ resourceTemplates: { uriTemplate: string }[] }>(1, "resources/templates/list");
+    expect(resourceTemplates.map((t) => t.uriTemplate)).toEqual(["note://{id}"]);
+
+    const uri = `note://${note.id}`;
+    const { resources } = await rpc<{ resources: { uri: string; name: string }[] }>(2, "resources/list");
+    const label = expect.stringContaining("Karachi Foods (call");
+    expect(resources).toMatchObject([{ uri, name: label, title: label }]);
+
+    const { contents } = await rpc<{ contents: unknown[] }>(3, "resources/read", { uri });
+    expect(contents).toEqual([{ uri, mimeType: "text/plain", text: note.text }]);
+  });
+
+  it("stops offering a note as a resource once it is deleted", async () => {
+    const note = await save("Karachi Foods", "delete me");
+    await callTool("delete_note", { id: note.id });
+    expect(await rpc(1, "resources/list")).toMatchObject({ resources: [] });
+    expect((await send(2, "resources/read", { uri: `note://${note.id}` })).error?.message).toContain(note.id);
+  });
+
+  it.each([`note://${MISSING_ID}`, "note://karachi-foods"])("refuses to read %s", async (uri) => {
+    const { result, error } = await send(1, "resources/read", { uri });
+    expect(result).toBeUndefined();
+    expect(error?.code).toBe(-32602);
+  });
+
+  it("offers one prompt, with an optional tag that matches the note kinds", async () => {
+    const { prompts } = await rpc<{ prompts: { name: string; arguments: unknown[] }[] }>(1, "prompts/list");
+    expect(prompts).toMatchObject([{ name: "summarize_notes", arguments: [{ name: "tag", required: false }] }]);
+
+    const getText = async (args: Record<string, string>) => {
+      const params = { name: "summarize_notes", arguments: args };
+      const { messages } = await rpc<{ messages: { content: { text: string } }[] }>(2, "prompts/get", params);
+      return messages[0]!.content.text;
+    };
+    const all = await getText({});
+    for (const word of ["list_notes", "get_note", "note://", "7 days"]) expect(all).toContain(word);
+    expect(all).not.toContain("kind is");
+    expect(await getText({ tag: "meeting" })).toContain('kind is "meeting"');
+
+    const bad = await send(3, "prompts/get", { name: "summarize_notes", arguments: { tag: "lunch" } });
+    expect(bad.error?.code).toBe(-32602);
+  });
+
+  it("tells a listening client when a note is created or deleted", async () => {
+    // Workers stops one request from writing to another's stream inside a test, so this test calls the
+    // server directly and everything runs as one request. Two real connections work: see NOTES.md.
+    const call = (id: number, method: string, params: Record<string, unknown>) =>
+      worker.fetch(request(id, method, params), env, createExecutionContext());
+
+    const stream = await call(99, "subscriptions/listen", { notifications: { resourcesListChanged: true } });
+    const reader = stream.body!.getReader();
+    const decoder = new TextDecoder();
+    const nextMessage = async () => decoder.decode((await reader.read()).value);
+    expect(await nextMessage()).toContain("notifications/subscriptions/acknowledged");
+
+    const created = await call(1, "tools/call", { name: "create_note", arguments: { account: "Karachi Foods", text: "hello" } });
+    const id = (await created.text()).match(/\d{13}-[0-9a-f]{8}/)![0];
+    expect(await nextMessage()).toContain("notifications/resources/list_changed");
+
+    await (await call(2, "tools/call", { name: "delete_note", arguments: { id } })).text();
+    expect(await nextMessage()).toContain("notifications/resources/list_changed");
+    await reader.cancel();
   });
 });
