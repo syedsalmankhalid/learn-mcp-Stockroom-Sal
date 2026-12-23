@@ -86,20 +86,21 @@ Window 1 then shows `notifications/resources/list_changed`.
 
 ## How Claude and ChatGPT show resources and prompts
 
-Tested on 2026-12-17 and 2026-12-18.
+Tested between 2026-12-17 and 2026-12-23.
 
 | Client | Attach a note | Run `summarize_notes` |
 | --- | --- | --- |
-| Claude (claude.ai) | Not shown in the + menu, even after removing and re-adding the connector. The server's logs show Claude asked for the list, and its one request came before any notes were saved. | Not shown. Claude asked for the prompt and got it, but doesn't display it. Others report the same for custom connectors ([claude-ai-mcp issue 333](https://github.com/anthropics/claude-ai-mcp/issues/333)). Asking in words works, through the tools. |
+| Claude (claude.ai) | At first, not shown in the + menu, even after removing and re-adding the connector. The server's logs show Claude asked for the list only once, before any notes were saved. Later, the Chat tab offered the notes as files to attach. | At first, not shown. The logs show Claude fetched the prompt but didn't display it, which others report too ([claude-ai-mcp issue 333](https://github.com/anthropics/claude-ai-mcp/issues/333)). Later, it appeared under the + button. |
 | ChatGPT (Plugins) | Not offered. The logs show ChatGPT asked only for the tools. | Not offered. The tools work. |
 | MCP Inspector | Works: Resources lists the notes and the `note://{id}` template. | Works: Prompts runs `summarize_notes`. |
 
 ## Screenshots
 
-- `claude.png` and `chatgpt.png`: the notes tools working in Claude and ChatGPT. Neither app shows resources or prompts (see the table above).
+- `claude.png` and `chatgpt.png`: the notes tools working in Claude and ChatGPT.
 - `mcpInspector_Resource.png`: a note opened as the resource `note://8202484503307-f18f1ffa` in the MCP Inspector.
 - `mcpInspector_Prompt.png`: `summarize_notes` run in the MCP Inspector, with its message.
-- `chatgpt_tools.png`, `chatgpt_prompts.png` and `chatgpt_resources.png`: despite their names, these are from the MCP Inspector. The first two show the Tools tab with the four tools, and the third shows the Resources tab listing the notes and the `note://{id}` template.
+- `mcpInspector_resources.png`: the Resources tab, listing the notes and the `note://{id}` template.
+- `mcpInspector_tools.png`: the Tools tab, with the four tools.
 
 ## Practice
 
@@ -107,6 +108,6 @@ I did the practice questions with Claude. I also practised in the MCP Inspector:
 
 ## Reflection
 
-- **What I learned:** how to classify a feature as a tool, a resource or a prompt in an MCP server, and that real client apps support these three very differently.
-- **What was hard, and how I got past it:** the notes (resources) and the `summarize_notes` prompt never appeared in Claude's + menu, even after I removed and re-added the connector, and ChatGPT only asked my server for its tools. When I typed "Summarize this week's notes" in a new Claude session, Claude used the `list_notes` and `get_note` tools rather than the prompt. I got past it by proving the resources and the prompt work in the MCP Inspector, recording what each app does in this file, and keeping `get_note` as a tool so every app can still reach the notes.
-- **What I will learn next on my own:** prompts versus skills. Before step 10, I will read how a skill is served over MCP and plan how `summarize_notes` could become a skill that the model picks by itself.
+- What I learned: Before this step I only knew about tools. Now I also know resources and prompts, and who picks each one.
+- What was hard, and how I got past it: Claude didn't show my notes or my prompt at first, so I used the MCP Inspector to find the resources and the prompt and check that my server was right. Later, Claude's Chat tab offered the notes as files and showed the prompt under the + button.
+- What I will learn next on my own: Skills, which seem better than prompts. A prompt is quick to define, but Claude only partly shows prompts and ChatGPT doesn't show them at all.
